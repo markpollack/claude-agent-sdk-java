@@ -14,4 +14,4 @@ Instructions for AI coding agents working in this repository.
 
 The shortest credible path must satisfy the actual acceptance contract, required tests, honest evidence, pinned experimental inputs and safety requirements. Experimental isolation and independent evaluation apply where the owning contract requires them.
 
-For missing Maven release artifacts, first investigate the established dependency installation procedure. A private Maven cache needs a concrete requirement from the assigned objective.
+Use the shared `~/.m2/repository`. For missing Maven release artifacts, investigate the established dependency installation procedure and the exact missing coordinates. Create a private Maven repository only when the acceptance contract requires one: one per task, deleted before finishing.
