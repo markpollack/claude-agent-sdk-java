@@ -82,6 +82,22 @@ is recorded with its reason in `CLIFlagParityIT.DECLINED_FLAGS`. All of them, an
 the CLI ships that this SDK has not modelled, remain reachable through
 `CLIOptions.extraArgs`.
 
+## Keeping the operator's settings out
+
+By default the SDK sends no `--setting-sources` flag, so the CLI loads its own default
+settings: the user, project and local settings, including the workspace `CLAUDE.md`. To
+run a session without any of them, set an explicit empty list:
+
+```java
+CLIOptions options = CLIOptions.builder()
+    .settingSources(List.of())   // sends --setting-sources "": no filesystem settings
+    .build();
+```
+
+A non-empty list, such as `List.of("project")`, loads only those sources. Leaving
+`settingSources` unset, or setting it to null, keeps the CLI default;
+`CLIOptions.isSettingSourcesSet()` tells the two apart.
+
 ## License
 
 [Apache License 2.0](LICENSE).

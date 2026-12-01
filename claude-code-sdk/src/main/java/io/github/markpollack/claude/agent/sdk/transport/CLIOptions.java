@@ -85,9 +85,10 @@ public record CLIOptions(String model, String systemPrompt, Integer maxTokens, I
 		if (outputFormat == null) {
 			outputFormat = OutputFormat.JSON; // Default to JSON for non-reactive
 		}
-		if (settingSources == null) {
-			settingSources = List.of(); // Default: no filesystem settings loaded
-		}
+		// settingSources can be null (unset: no --setting-sources flag, so the CLI loads its
+		// default user, project and local settings), an empty list (--setting-sources "":
+		// no filesystem settings, so the workspace CLAUDE.md is ignored), or a list of
+		// sources
 		if (mcpServers == null) {
 			mcpServers = Map.of();
 		}
@@ -112,7 +113,7 @@ public record CLIOptions(String model, String systemPrompt, Integer maxTokens, I
 
 	public static CLIOptions defaultOptions() {
 		return new CLIOptions(null, null, null, null, Duration.ofMinutes(2), null, List.of(), List.of(),
-				PermissionMode.DANGEROUSLY_SKIP_PERMISSIONS, false, OutputFormat.JSON, List.of(), null, false, false,
+				PermissionMode.DANGEROUSLY_SKIP_PERMISSIONS, false, OutputFormat.JSON, null, null, false, false,
 				null, Map.of(), null, null, null, null, false, null, List.of(), null, null, Map.of(), List.of(),
 				Map.of(), null, null, null, null, false, false, null, null, false, null);
 	}
@@ -162,8 +163,24 @@ public record CLIOptions(String model, String systemPrompt, Integer maxTokens, I
 		return outputFormat;
 	}
 
+	/**
+	 * Returns the setting sources the CLI should load.
+	 * @return null when unset, in which case the CLI loads its default user, project and
+	 * local settings; an empty list when explicitly set to load none; otherwise the
+	 * sources
+	 * @see #isSettingSourcesSet()
+	 */
 	public List<String> getSettingSources() {
 		return settingSources;
+	}
+
+	/**
+	 * Returns whether setting sources were set explicitly. When they were not, no
+	 * {@code --setting-sources} flag is sent and the CLI's default applies.
+	 * @return true if setting sources were set, including to an empty list
+	 */
+	public boolean isSettingSourcesSet() {
+		return settingSources != null;
 	}
 
 	public String getAgents() {
@@ -296,7 +313,7 @@ public record CLIOptions(String model, String systemPrompt, Integer maxTokens, I
 
 		private OutputFormat outputFormat = OutputFormat.JSON;
 
-		private List<String> settingSources = List.of();
+		private List<String> settingSources;
 
 		private String agents;
 
@@ -415,8 +432,23 @@ public record CLIOptions(String model, String systemPrompt, Integer maxTokens, I
 			return this;
 		}
 
+		/**
+		 * Sets which filesystem setting sources the CLI loads ({@code --setting-sources}).
+		 *
+		 * <p>
+		 * Left unset, or set to null, no flag is sent and the CLI loads its default user,
+		 * project and local settings, including the workspace {@code CLAUDE.md}. An
+		 * empty list sends {@code --setting-sources ""}, so the CLI loads no filesystem
+		 * settings: use it to keep the operator's settings and {@code CLAUDE.md} out of
+		 * the session. A non-empty list, such as {@code List.of("project")}, loads only
+		 * those sources.
+		 * </p>
+		 * @param settingSources the sources ({@code user}, {@code project},
+		 * {@code local}), an empty list for none, or null for the CLI default
+		 * @return this builder
+		 */
 		public Builder settingSources(List<String> settingSources) {
-			this.settingSources = settingSources != null ? List.copyOf(settingSources) : List.of();
+			this.settingSources = settingSources != null ? List.copyOf(settingSources) : null;
 			return this;
 		}
 

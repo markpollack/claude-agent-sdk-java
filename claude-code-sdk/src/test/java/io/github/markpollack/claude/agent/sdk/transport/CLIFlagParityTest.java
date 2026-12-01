@@ -479,6 +479,38 @@ class CLIFlagParityTest {
 		}
 
 		@Test
+		@DisplayName("--setting-sources omitted when unset, so the CLI default applies")
+		void settingSourcesUnset() {
+			try (StreamingTransport transport = createTransport()) {
+				CLIOptions options = CLIOptions.builder().build();
+				assertThat(options.isSettingSourcesSet()).isFalse();
+				assertThat(options.getSettingSources()).isNull();
+				assertThat(transport.buildStreamingCommand(options)).doesNotContain("--setting-sources");
+
+				CLIOptions resetToNull = CLIOptions.builder().settingSources(List.of("user")).settingSources(null).build();
+				assertThat(transport.buildStreamingCommand(resetToNull)).doesNotContain("--setting-sources");
+
+				assertThat(transport.buildStreamingCommand(CLIOptions.defaultOptions()))
+					.doesNotContain("--setting-sources");
+			}
+		}
+
+		@Test
+		@DisplayName("--setting-sources \"\" for an explicit empty list loads no filesystem settings")
+		void settingSourcesExplicitEmpty() {
+			try (StreamingTransport transport = createTransport()) {
+				CLIOptions options = CLIOptions.builder().settingSources(List.of()).build();
+				assertThat(options.isSettingSourcesSet()).isTrue();
+				assertThat(options.getSettingSources()).isEmpty();
+				List<String> cmd = transport.buildStreamingCommand(options);
+				int index = cmd.indexOf("--setting-sources");
+				assertThat(index).isGreaterThan(-1);
+				assertThat(cmd.get(index + 1)).isEmpty();
+				assertThat(cmd.lastIndexOf("--setting-sources")).isEqualTo(index);
+			}
+		}
+
+		@Test
 		@DisplayName("--add-dir flag (repeated for each directory)")
 		void addDirFlag() {
 			try (StreamingTransport transport = createTransport()) {

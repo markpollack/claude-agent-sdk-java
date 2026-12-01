@@ -689,8 +689,9 @@ public class StreamingTransport implements AutoCloseable {
 			command.add(options.getSettings());
 		}
 
-		// Add setting sources for skill/config loading (matching CLITransport)
-		if (options.getSettingSources() != null && !options.getSettingSources().isEmpty()) {
+		// Setting sources: unset sends no flag (CLI default loads user, project and local
+		// settings); an explicit empty list sends "" so no filesystem settings load
+		if (options.isSettingSourcesSet()) {
 			command.add("--setting-sources");
 			command.add(String.join(",", options.getSettingSources()));
 		}
