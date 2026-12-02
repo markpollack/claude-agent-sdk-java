@@ -66,7 +66,10 @@ class PermissionIntegrationIT extends ClaudeCliTestBase {
 	// Use Haiku for most tests (fast), Sonnet for tests requiring reliable tool use
 	private static final String HAIKU_MODEL = CLIOptions.MODEL_HAIKU;
 
-	private static final String SONNET_MODEL = CLIOptions.MODEL_SONNET;
+	// The CLI's "sonnet" alias resolves to the current Sonnet. The pinned
+	// CLIOptions.MODEL_SONNET (claude-sonnet-4-5-20250929) is no longer served, so the
+	// CLI answered with a model error and no tool request reached the callback.
+	private static final String SONNET_MODEL = "sonnet";
 
 	/**
 	 * Helper for running tests with transport.
