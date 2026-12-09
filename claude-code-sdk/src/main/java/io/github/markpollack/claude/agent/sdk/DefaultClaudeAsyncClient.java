@@ -497,6 +497,12 @@ public class DefaultClaudeAsyncClient implements ClaudeAsyncClient {
 	}
 
     @Override
+    public java.util.Optional<java.util.List<String>> launchCommand() {
+        StreamingTransport current = transportRef.get();
+        return current == null ? java.util.Optional.empty() : current.launchCommand();
+    }
+
+    @Override
     public java.util.Optional<TransportResourceSnapshot> transportResources() {
         StreamingTransport current = transportRef.get();
         return current == null ? java.util.Optional.empty() : java.util.Optional.of(current.resourceSnapshot());

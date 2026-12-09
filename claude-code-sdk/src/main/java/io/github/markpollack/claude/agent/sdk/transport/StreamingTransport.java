@@ -44,6 +44,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -131,6 +132,12 @@ public class StreamingTransport implements AutoCloseable {
 
 	/** Flag for clean shutdown - volatile for visibility across threads (MCP pattern) */
 	private volatile boolean isClosing = false;
+
+	/**
+	 * The exact command handed to {@link ProcessBuilder} by the latest session start,
+	 * after any sudo wrapping. Immutable; {@code null} until a launch is attempted.
+	 */
+	private volatile List<String> launchCommand;
 
 	/** Temp file for MCP config — written before session start, deleted on close. */
 	private volatile Path mcpConfigFile;
@@ -404,8 +411,11 @@ public class StreamingTransport implements AutoCloseable {
 			// Build environment variables with MCP-style safe filtering
 			Map<String, String> env = buildProcessEnvironment(options);
 
-			// Start process using ProcessBuilder
-			ProcessBuilder pb = new ProcessBuilder(command);
+			// Start process using ProcessBuilder. Keep the exact list it receives so
+			// callers can record what was launched without reading the OS back.
+			List<String> launched = Collections.unmodifiableList(new ArrayList<>(command));
+			this.launchCommand = launched;
+			ProcessBuilder pb = new ProcessBuilder(launched);
 			pb.directory(workingDirectory.toFile());
 			pb.environment().putAll(env);
             if (state.get() != STATE_CONNECTING || closeAttempt.get() != null) {
@@ -1419,6 +1429,20 @@ public class StreamingTransport implements AutoCloseable {
         try { return handle.isAlive() ? TransportResourceSnapshot.ProcessState.ALIVE : TransportResourceSnapshot.ProcessState.EXITED; }
         catch (RuntimeException e) { return TransportResourceSnapshot.ProcessState.UNKNOWN; }
     }
+
+	/**
+	 * Returns the exact command this transport handed to {@link ProcessBuilder} for its
+	 * latest launch: the executable followed by every argument, after any sudo wrapping,
+	 * including the path of the MCP configuration file it wrote. The value stays
+	 * available after the session closes (the MCP file itself is deleted on close).
+	 * <p>
+	 * Like the process command line, it carries system prompts, settings and schemas
+	 * inline, so treat it as sensitive.
+	 * @return the immutable launch command, or empty if no launch has been attempted
+	 */
+	public Optional<List<String>> launchCommand() {
+		return Optional.ofNullable(launchCommand);
+	}
 
     /**
      * Observes owned resources without initiating cleanup or waiting for callbacks.

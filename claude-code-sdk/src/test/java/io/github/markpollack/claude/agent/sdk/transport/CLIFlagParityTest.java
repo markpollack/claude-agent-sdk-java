@@ -222,6 +222,18 @@ class CLIFlagParityTest {
 		}
 
 		@Test
+		@DisplayName("--permission-mode plan")
+		void permissionModePlan() {
+			try (StreamingTransport transport = createTransport()) {
+				CLIOptions options = CLIOptions.builder().permissionMode(PermissionMode.PLAN).build();
+				List<String> cmd = transport.buildStreamingCommand(options);
+				assertThat(cmd).containsSubsequence("--permission-mode", "plan");
+				assertThat(cmd).doesNotContain("--dangerously-skip-permissions");
+				assertThat(PermissionMode.fromValue("plan")).isEqualTo(PermissionMode.PLAN);
+			}
+		}
+
+		@Test
 		@DisplayName("--dangerously-skip-permissions flag")
 		void dangerouslySkipPermissions() {
 			try (StreamingTransport transport = createTransport()) {

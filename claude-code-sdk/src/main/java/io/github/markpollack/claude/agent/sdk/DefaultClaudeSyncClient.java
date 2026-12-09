@@ -413,6 +413,12 @@ public class DefaultClaudeSyncClient implements ClaudeSyncClient {
 	}
 
     @Override
+    public java.util.Optional<java.util.List<String>> launchCommand() {
+        StreamingTransport current = transport;
+        return current == null ? java.util.Optional.empty() : current.launchCommand();
+    }
+
+    @Override
     public java.util.Optional<TransportResourceSnapshot> transportResources() {
         StreamingTransport current = transport;
         return current == null ? java.util.Optional.empty() : java.util.Optional.of(current.resourceSnapshot());

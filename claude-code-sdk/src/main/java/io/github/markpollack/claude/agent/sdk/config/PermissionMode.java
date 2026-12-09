@@ -41,7 +41,13 @@ public enum PermissionMode {
 	 * Dangerously skip all permission checks. Recommended only for sandboxes with no
 	 * internet access.
 	 */
-	DANGEROUSLY_SKIP_PERMISSIONS("dangerously-skip-permissions");
+	DANGEROUSLY_SKIP_PERMISSIONS("dangerously-skip-permissions"),
+
+	/**
+	 * Plan mode - the agent may read and plan but does not edit files or run commands.
+	 * Declared last so existing constants keep their ordinals.
+	 */
+	PLAN("plan");
 
 	private final String value;
 

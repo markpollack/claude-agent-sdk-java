@@ -75,6 +75,22 @@ public interface ClaudeSyncClient extends AutoCloseable {
         return java.util.Optional.empty();
     }
 
+    /**
+     * Returns the exact command the current or last launch handed to the operating
+     * system: the CLI executable followed by every argument, as the transport built it
+     * (after any sudo wrapping, including the MCP configuration file path). Use this to
+     * record what was launched; reading arguments back from the process is unreliable,
+     * because Linux reports none once the command line exceeds a page.
+     * <p>
+     * The command carries system prompts, settings and schemas inline, so treat it as
+     * sensitive.
+     * @return the immutable launch command, or empty when this implementation does not
+     * expose one or nothing has been launched yet
+     */
+    default java.util.Optional<java.util.List<String>> launchCommand() {
+        return java.util.Optional.empty();
+    }
+
 	/**
 	 * Connects to the Claude CLI without an initial prompt. The client is ready for
 	 * queries after this call.
