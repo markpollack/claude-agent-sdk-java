@@ -11,6 +11,7 @@ Instructions for AI coding agents working in this repository.
 3. **Discovery Is Not Authorization.** Discovering an unrelated problem does not authorize fixing it. Report it or request authorization when necessary.
 4. **Do Not Confuse Measurement With the Objective.** Measurement, recording, qualification and evaluation support real engineering work. Their failures must not automatically invalidate independently established results or trigger unrelated infrastructure projects.
 5. **Stop When Done.** Once the authorized objective and acceptance criteria are satisfied, report the result and stop. Do not add speculative hardening or new work.
+6. **Reuse Established Infrastructure.** Use the shared component’s supported integration path. Check a working example where available and verify that the expected configuration and safeguards take effect. If the path cannot meet the requirement, document the gap and resolve it in the owning component. When that work is outside scope, refer it to the owner instead of building a local workaround.
 
 The shortest credible path must satisfy the actual acceptance contract, required tests, honest evidence, pinned experimental inputs and safety requirements. Experimental isolation and independent evaluation apply where the owning contract requires them.
 
